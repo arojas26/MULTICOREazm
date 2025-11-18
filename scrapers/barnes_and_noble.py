@@ -1,0 +1,26 @@
+import random
+from urllib.parse import quote_plus
+
+from engine.models import PriceResult
+
+USD_TO_CRC = 540.0
+
+
+def scrape(book) -> PriceResult:
+    """
+    Precio simulado para Barnes & Noble, en CRC.
+    """
+    title = book.title if hasattr(book, "title") else str(book.get("title"))
+    base_crc = book.msrp or 21000.0
+
+    base_usd = base_crc / USD_TO_CRC
+    price_usd = round(base_usd * random.uniform(0.8, 1.15), 2)
+    price_crc = round(price_usd * USD_TO_CRC, 2)
+
+    url = f"https://www.barnesandnoble.com/s/{quote_plus(title)}"
+    return PriceResult(
+        store="Barnes & Noble",
+        price=price_crc,
+        url=url,
+        in_stock=True,
+    )
